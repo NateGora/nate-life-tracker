@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171915"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Nate Life Tracker">
-<link rel="apple-touch-icon" href="/icon.jpeg"><title>Nate Life Tracker 2.40</title>
+<link rel="apple-touch-icon" href="/icon.jpeg"><title>Nate Life Tracker 2.41</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -19,6 +19,7 @@
 .more-menu .menu-sub{font-size:12px;line-height:1.35;color:var(--muted);margin-top:4px;font-weight:500}
 .more-menu .menu-arrow{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#eeece3;color:#626a4d;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
 
+.rc{font-variant-numeric:tabular-nums;min-width:0}.rc .row{gap:6px}.rc button{font-family:inherit}.rc .card,.rc .hero,.rc .grid2{min-width:0}.rc .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.rc .small{line-height:1.5}.rc .hero{background:radial-gradient(ellipse at 100% 0,#414c37,transparent 67%),#171e19;padding:18px 16px;border-radius:26px}.rc .hero .eyebrow{color:#cee9ab;letter-spacing:1.4px}.rc .hero .small{color:#d5dccf;font-size:12px}.rc .rt{font-size:clamp(27px,8vw,40px);letter-spacing:-1px;font-weight:750;line-height:1.25}.rc .period{display:flex;gap:3px;background:#ffffff14;padding:3px;border-radius:15px}.rc .period button{font-size:11px;font-weight:750;background:none;color:white;padding:6px 8px;border-radius:12px}.rc .period button[aria-pressed=true]{color:#192315;background:#d4f6a4}.rc button.tile{text-align:left;padding:13px;color:var(--ink);border-radius:20px}.rc .tile[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--olive);background:#f6f9eb}.rc .tile b{display:block;font-size:13px;line-height:1.4}.rc .tile strong{font-size:21px;letter-spacing:-.5px}.rc .tile svg{display:block;margin-top:5px;width:100%;height:35px}.rc .tile small{color:#646c5b;font-size:11px}.rc svg text{font:10px system-ui;fill:#b8c3b7}.rc .hero input[type=range]{padding:0;margin:3px 0;width:100%;accent-color:#bfe997;background:transparent;height:19px}.rc a{color:#425331;text-decoration:underline;font-weight:750}.rc details summary{font-weight:750;cursor:pointer}.rc .checkline{display:flex;align-items:center;gap:9px}.rc .checkline input{width:18px;height:18px;accent-color:var(--olive)}.rc .btn:disabled{opacity:.55}.rc .tiny{font-size:11px;color:var(--muted);line-height:1.45}.rc .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c3e99e;margin-right:5px}.rc .soft{color:#c0d0b9}.rc .segment{padding-top:12px;border-top:1px solid var(--line)}.rc .line{font-size:13px;padding:9px 0;border-bottom:1px solid var(--line)}.rc .line:last-child{border:0}.rc .status{color:#46553d;font-size:13px;line-height:1.45}.rc input[type=password]{font-size:16px;width:100%}.rc .hero button:focus-visible{outline:2px solid white}.rc .hero svg{display:block;width:100%;touch-action:pan-y}.rc .hero .small b{color:white}
 </style>
 </head><body><main class="app"><section id="app"></section></main><nav class="nav" id="nav"><div class="navin"><button id="n-home" onclick="go('home')"><b>⌂</b>Inicio</button><button id="n-train" onclick="go('train')"><b>△</b>Entrenar</button><button id="n-food" onclick="go('food')"><b>◌</b>Nutrición</button><button id="n-finance" onclick="go('finance')"><b>$</b>Finanzas</button><button id="n-more" onclick="go('more')"><b>•••</b>Más</button></div></nav>
 <script>
@@ -115,12 +116,12 @@ const kgToLb=kg=>kg?+(n(kg)*2.2046226218).toFixed(1):''; const lbToKg=lb=>lb?+(n
 function fresh(){return{version:2.2,pin:DEFAULT_PIN,janGymState:{next:0},janGoal:null,gymState:{next:0},workouts:{},gymAttendance:{},cardio:{},football:{},macroGoal:{calories:2400,protein:155,carbs:287,fats:70},mealLog:{},macroLog:{},body:{},sleep:{},faith:{},confessions:[],reading:{books:[],sessions:[]},events:[],finance:[],sync:{endpoint:'',queue:[]},weeklyReviews:{},settings:{returnPhaseStart:today()}}}
 function migrate(){let o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};let d={...o,...fresh()}; for(const k of Object.keys(d)) if(o[k]!==undefined)d[k]=o[k]; d.version=2.2; d.gymState={...fresh().gymState,...(o.gymState||{})};d.reading={...fresh().reading,...(o.reading||{})};d.sync={...fresh().sync,...(o.sync||{})}; if(o.macroGoal&&o.macroGoal.calories===2400&&o.macroGoal.protein===155&&o.macroGoal.carbs===275&&o.macroGoal.fats===70)d.macroGoal=fresh().macroGoal; return d}
 let data=migrate(),view=localStorage.getItem(VIEW)||'home'; function save(r=true){localStorage.setItem(KEY,JSON.stringify(data));if(r)render()} function unlocked(){return sessionStorage.getItem('nlt-unlocked')==='1'} function go(v){view=v;localStorage.setItem(VIEW,v);render()} const $=id=>document.getElementById(id); const val=id=>$(id)?.value||'';
-function section(t,s=''){return `<div style="margin-bottom:18px"><div class="eyebrow">NATE LIFE TRACKER 2.40</div><h1>${t}</h1>${s?`<div class="muted small">${s}</div>`:''}</div>`} function field(l,id,v='',type='text',ph=''){return `<label><span class="label">${l}</span><input class="field" id="${id}" type="${type}" value="${esc(v)}" placeholder="${ph}"></label>`} function pill(t,on,js){return `<button class="pill ${on?'on':''}" onclick="${js}">${t}</button>`} function progress(a,b){let p=b?Math.max(0,Math.min(100,Math.round(a/b*100))):0;return `<div class="bar"><i style="width:${p}%"></i></div>`}
+function section(t,s=''){return `<div style="margin-bottom:18px"><div class="eyebrow">NATE LIFE TRACKER 2.41</div><h1>${t}</h1>${s?`<div class="muted small">${s}</div>`:''}</div>`} function field(l,id,v='',type='text',ph=''){return `<label><span class="label">${l}</span><input class="field" id="${id}" type="${type}" value="${esc(v)}" placeholder="${ph}"></label>`} function pill(t,on,js){return `<button class="pill ${on?'on':''}" onclick="${js}">${t}</button>`} function progress(a,b){let p=b?Math.max(0,Math.min(100,Math.round(a/b*100))):0;return `<div class="bar"><i style="width:${p}%"></i></div>`}
 function lockScreen(){ $('nav').classList.add('hide');$('app').innerHTML=`<div class="lock"><div><div class="orb">N</div><div class="eyebrow" style="margin-top:25px">THE NATE SYSTEM</div><h1>Bienvenido, Nate.</h1><div class="muted small">Planificar · Ejecutar · Registrar · Revisar</div><input id="pin" class="field" style="text-align:center;letter-spacing:.4em;margin-top:25px" type="password" inputmode="numeric" placeholder="PIN" onkeydown="if(event.key==='Enter')unlock()"><button class="btn" style="width:100%;margin-top:10px" onclick="unlock()">Entrar</button><div id="pinerr" class="bad small" style="margin-top:10px"></div></div></div>`}
 function unlock(){if(val('pin')===String(data.pin||DEFAULT_PIN)){sessionStorage.setItem('nlt-unlocked','1');render()}else $('pinerr').textContent='PIN incorrecto'}
 function nextGym(){return routineNow()[n(gymStateNow().next)%routineNow().length]}
 function todaysMacros(){let l=data.mealLog[today()]||{};let sum={k:0,p:0,c:0,f:0};mealsAt().forEach(m=>{let x=l[m.id];if(x?.done){(x.items||m.items).forEach(([id,q,on=true])=>{if(on===false)return;let z=foods[id];if(z){sum.k+=z.k*q;sum.p+=z.p*q;sum.c+=z.c*q;sum.f+=z.f*q}})}});(l.extras||[]).forEach(x=>{sum.k+=n(x.k);sum.p+=n(x.p);sum.c+=n(x.c);sum.f+=n(x.f)});return sum}
-function home(){let t=today(),g=nextGym(),m=todaysMacros(),events=getEvents(t),faith=data.faith[t]||{},read=todayRead(),doneToday=!!data.workouts[t]?.completed,doneName=data.workouts[t]?.routine||'';$('app').innerHTML=`<div class="row" style="margin-bottom:18px"><div><div class="eyebrow">THE NATE SYSTEM</div><h1>${homeTodayLabel()}</h1></div><button class="check" onclick="go('more')">N</button></div><div class="hero"><div class="eyebrow">${doneToday?'PRÓXIMO ENTRENAMIENTO · MAÑANA':'SIGUIENTE ENTRENAMIENTO'}</div><h2 style="font-size:27px;margin-top:5px">${g.name}</h2><div class="small" style="color:#ffffff99;margin-top:4px">${doneToday?`${doneName} completado hoy · `:''}${g.focus} · la secuencia solo avanza al completar</div><button class="btn light" style="margin-top:16px" onclick="plan('gym')">${doneToday?'Ver próximo →':'Abrir sesión →'}</button></div><div class="grid2" style="margin-top:11px"><div class="card"><div class="eyebrow">NUTRICIÓN</div><div class="metric">${Math.round(m.k)}</div><div class="small muted">/ ${activeGoals().calories} kcal</div>${progress(m.k,activeGoals().calories)}</div><div class="card"><div class="eyebrow">AGENDA</div><div class="metric">${events.length}</div><div class="small muted">eventos hoy</div></div><div class="card"><div class="eyebrow">LECTURA</div><div class="metric">${read.minutes}</div><div class="small muted">min hoy</div>${currentBook()?`<div class="tiny" style="margin-top:7px;font-weight:800;line-height:1.25">${esc(currentBook().title)}</div>`:`<div class="tiny muted" style="margin-top:7px">Sin libro actual</div>`}</div><div class="card"><div class="eyebrow">FE</div><div class="metric">${faith.prayed?'✓':'—'}</div><div class="small muted">oración personal</div></div></div>${events.length?`<div class="card" style="margin-top:11px"><div class="eyebrow">HOY</div>${events.map(e=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(e.title)}</b><div class="small muted">${e.time||'Todo el día'} · ${e.category||'Personal'}</div></div><span class="check ${e.done?'on':''}" onclick="toggleEvent('${e.id}')">${e.done?'✓':'○'}</span></div>`).join('')}</div>`:''}<div class="notice" style="margin-top:11px"><div class="eyebrow">NATE CODE</div><b>Ritmos, no perfección.</b><div class="small muted" style="margin-top:4px">Lo importante tiene un lugar antes de que lo urgente ocupe todo el espacio.</div></div>`}
+function home(){let t=today(),g=nextGym(),m=todaysMacros(),events=getEvents(t),faith=data.faith[t]||{},read=todayRead(),doneToday=!!data.workouts[t]?.completed,doneName=data.workouts[t]?.routine||'';$('app').innerHTML=`<div class="row" style="margin-bottom:18px"><div><div class="eyebrow">THE NATE SYSTEM</div><h1>${homeTodayLabel()}</h1></div><button class="check" onclick="go('more')">N</button></div><div class="hero"><div class="eyebrow">${doneToday?'PRÓXIMO ENTRENAMIENTO · MAÑANA':'SIGUIENTE ENTRENAMIENTO'}</div><h2 style="font-size:27px;margin-top:5px">${g.name}</h2><div class="small" style="color:#ffffff99;margin-top:4px">${doneToday?`${doneName} completado hoy · `:''}${g.focus} · la secuencia solo avanza al completar</div><button class="btn light" style="margin-top:16px" onclick="go('train')">${doneToday?'Ver próximo →':'Abrir sesión →'}</button></div>${rcHome()}<div class="grid2" style="margin-top:11px"><div class="card"><div class="eyebrow">NUTRICIÓN</div><div class="metric">${Math.round(m.k)}</div><div class="small muted">/ ${activeGoals().calories} kcal</div>${progress(m.k,activeGoals().calories)}</div><div class="card"><div class="eyebrow">AGENDA</div><div class="metric">${events.length}</div><div class="small muted">eventos hoy</div></div><div class="card"><div class="eyebrow">LECTURA</div><div class="metric">${read.minutes}</div><div class="small muted">min hoy</div>${currentBook()?`<div class="tiny" style="margin-top:7px;font-weight:800;line-height:1.25">${esc(currentBook().title)}</div>`:`<div class="tiny muted" style="margin-top:7px">Sin libro actual</div>`}</div><div class="card"><div class="eyebrow">FE</div><div class="metric">${faith.prayed?'✓':'—'}</div><div class="small muted">oración personal</div></div></div>${events.length?`<div class="card" style="margin-top:11px"><div class="eyebrow">HOY</div>${events.map(e=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(e.title)}</b><div class="small muted">${e.time||'Todo el día'} · ${e.category||'Personal'}</div></div><span class="check ${e.done?'on':''}" onclick="toggleEvent('${e.id}')">${e.done?'✓':'○'}</span></div>`).join('')}</div>`:''}<div class="notice" style="margin-top:11px"><div class="eyebrow">NATE CODE</div><b>Ritmos, no perfección.</b><div class="small muted" style="margin-top:4px">Lo importante tiene un lugar antes de que lo urgente ocupe todo el espacio.</div></div>`}
 function plan(){ $('app').innerHTML=`${section('Agenda','Calendario, eventos y planeación.')}<div id="planbody"></div>`; calendar() }
 const eventCategoryMeta={
 'Deny':{color:'#b95d61',bg:'#f6dddd'},
@@ -292,7 +293,7 @@ let photoDB;function dbOpen(){return new Promise((res,rej)=>{let q=indexedDB.ope
 function moreMenu(title,sub,action){
   return `<button class="menu-card" onclick="${action}"><div class="menu-copy"><div class="menu-title">${esc(title)}</div><div class="menu-sub">${esc(sub)}</div></div><span class="menu-arrow">›</span></button>`;
 }
-function more(){$('app').innerHTML=`${section('Más','Fe, lectura, finanzas, review y configuración.')}<div class="more-menu">${moreMenu('Agenda','Calendario, eventos y planeación',"go('plan')")}${moreMenu('Progreso','Cuerpo, sueño, fotos y evolución',"go('progress')")}${moreMenu('Fe','Oración, Misa, Rosario, Santísimo y confesión.',"faith()")}${moreMenu('Lectura','Libros, páginas, minutos y avance.',"reading()")}${moreMenu('Weekly Reset','Revisión de la semana.',"weekly()")}${moreMenu('Datos & Backup','Excel local y respaldo JSON.',"backup()")}${moreMenu('Configuración','PIN y sincronización Microsoft.',"settings()")}</div>`} function menu(t,s,js){return `<button class="card row" style="text-align:left;width:100%" onclick="${js}"><div><h3>${t}</h3><div class="small muted" style="margin-top:4px">${s}</div></div><b>→</b></button>`} function back(){return `<button class="btn sm light" onclick="go('more')">← Más</button>`}
+function more(){$('app').innerHTML=`${section('Más','Fe, lectura, finanzas, review y configuración.')}<div class="more-menu">${moreMenu('Recuperación','Garmin · Sueño, VFC y energía',"go('recovery')")}${moreMenu('Agenda','Calendario, eventos y planeación',"go('plan')")}${moreMenu('Progreso','Cuerpo, sueño, fotos y evolución',"go('progress')")}${moreMenu('Fe','Oración, Misa, Rosario, Santísimo y confesión.',"faith()")}${moreMenu('Lectura','Libros, páginas, minutos y avance.',"reading()")}${moreMenu('Weekly Reset','Revisión de la semana.',"weekly()")}${moreMenu('Datos & Backup','Excel local y respaldo JSON.',"backup()")}${moreMenu('Configuración','PIN y sincronización Microsoft.',"settings()")}</div>`} function menu(t,s,js){return `<button class="card row" style="text-align:left;width:100%" onclick="${js}"><div><h3>${t}</h3><div class="small muted" style="margin-top:4px">${s}</div></div><b>→</b></button>`} function back(){return `<button class="btn sm light" onclick="go('more')">← Más</button>`}
 function faith(){let f=data.faith[today()]||{},last=[...data.confessions].sort().reverse()[0],days=last?Math.floor((dateObj(today())-dateObj(last))/86400000):null;$('app').innerHTML=`${back()}${section('Fe','Oración, Evangelio y sacramentos: una ayuda para estar presente, no para puntuar la vida espiritual.')}<div class="card"><div class="eyebrow">EVANGELIO DE HOY</div><h2 style="margin-top:4px">¿Qué Haría Jesús?</h2><div class="small muted" style="margin-top:5px">Reflexión diaria del Evangelio · New Fire. Escúchala aquí sin salir de Nate Life Tracker.</div><div id="daily-gospel-player" style="margin-top:13px;border-radius:18px;background:#f0ede4;padding:14px"><div class="small muted">Cargando reflexión de hoy…</div></div><div class="stack" style="margin-top:14px"><label><span class="label">MI REFLEXIÓN</span><textarea id="faith-gospel-reflection" class="field" rows="3" placeholder="¿Qué me está diciendo Dios hoy?">${esc(f.gospelReflection||'')}</textarea></label><label><span class="label">PROPÓSITO DE HOY</span><textarea id="faith-gospel-purpose" class="field" rows="2" placeholder="¿Qué voy a vivir de manera concreta hoy?">${esc(f.gospelPurpose||'')}</textarea></label><button class="btn olive" onclick="saveGospelReflection()">Guardar reflexión</button></div></div><div class="card stack" style="margin-top:11px">${faithToggle('prayed','Oración personal',f.prayed)}${faithToggle('exam','Examen / oración nocturna',f.exam)}${faithToggle('mass','Misa',f.mass)}${faithToggle('rosary','Rosario',f.rosary)}${faithToggle('adoration','Santísimo',f.adoration)}</div><div class="card" style="margin-top:11px"><div class="row"><div><div class="eyebrow">CONFESIÓN</div><h2>${last?`Hace ${days} días`:'Sin registro'}</h2><div class="small muted">${last?'Última: '+fmt(last):'Agrega tu última confesión.'}</div></div><button class="btn sm" onclick="confess()">Registrar hoy</button></div>${data.confessions.slice().sort().reverse().slice(0,6).map(d=>`<div class="small muted" style="margin-top:8px">${fmt(d)}</div>`).join('')}</div>`;loadDailyGospel()} async function loadDailyGospel(){const box=$('daily-gospel-player');if(!box)return;try{if(!sb||!navigator.onLine)throw new Error('Sin conexión.');let {data:{session}}=await sb.auth.getSession();const headers={'Content-Type':'application/json','apikey':SUPABASE_KEY};if(session?.access_token)headers.Authorization=`Bearer ${session.access_token}`;const resp=await fetch(`${SUPABASE_URL}/functions/v1/daily-gospel`,{method:'POST',headers,body:JSON.stringify({date:today()})});let r=null;try{r=await resp.json()}catch{}if(!resp.ok||!r?.success||!r?.episode?.audio_url)throw new Error(r?.error||'No pude cargar el episodio de hoy.');const e=r.episode;box.innerHTML=`<div class="eyebrow">REFLEXIÓN DE HOY</div><h3 style="margin-top:4px">${esc(e.title||'¿Qué Haría Jesús?')}</h3>${e.gospel_reference?`<div class="small" style="margin-top:5px"><b>${esc(e.gospel_reference)}</b></div>`:''}<div class="small muted" style="margin-top:4px">${[e.priest,e.duration].filter(Boolean).map(esc).join(' · ')}</div><audio controls preload="metadata" playsinline style="width:100%;margin-top:12px"><source src="${esc(e.audio_url)}" type="${esc(e.audio_type||'audio/mpeg')}">Tu navegador no puede reproducir este audio.</audio><div class="tiny muted" style="margin-top:8px">¿Qué Haría Jesús? · New Fire</div>`;}catch(err){box.innerHTML=`<div class="small"><b>No pude cargar el audio de hoy.</b></div><div class="tiny muted" style="margin-top:5px">${esc(err?.message||String(err))}</div><button class="btn sm light" style="margin-top:10px" onclick="loadDailyGospel()">Reintentar</button>`;}} function faithToggle(k,l,on){return `<button class="row" style="background:#f0ede4;border-radius:17px;padding:12px" onclick="toggleFaith('${k}')"><b>${l}</b><span class="check ${on?'on':''}">${on?'✓':'○'}</span></button>`} function saveGospelReflection(){data.faith[today()]=data.faith[today()]||{};data.faith[today()].gospelReflection=val('faith-gospel-reflection');data.faith[today()].gospelPurpose=val('faith-gospel-purpose');save(false);showToast('Reflexión guardada');} function toggleFaith(k){data.faith[today()]=data.faith[today()]||{};data.faith[today()][k]=!data.faith[today()][k];save(false);faith()} function confess(){if(!data.confessions.includes(today()))data.confessions.push(today());save(false);faith()}
 function todayRead(){let s=data.reading.sessions.filter(x=>x.date===today());return{minutes:s.reduce((a,x)=>a+n(x.minutes),0),pages:s.reduce((a,x)=>a+n(x.pages),0)}} function currentBook(){return data.reading.books.find(x=>x.current)||data.reading.books[0]}
 function reading(){let b=currentBook(),tr=todayRead();$('app').innerHTML=`${back()}${section('Lectura','Leer con intención; registrar sin convertirlo en obligación vacía.')}${b?`<div class="hero"><div class="eyebrow">LIBRO ACTUAL</div><h2 style="font-size:25px;margin-top:5px">${esc(b.title)}</h2><div class="small" style="color:#ffffff99">${esc(b.author||'')} · ${b.page||0}/${b.total||0} páginas</div><div style="margin-top:13px">${progress(b.page,b.total)}</div><div class="small" style="margin-top:7px">${b.total?Math.round(b.page/b.total*100):0}% completado</div></div>`:''}<div class="grid2" style="margin-top:11px"><div class="card"><div class="eyebrow">HOY</div><div class="metric">${tr.pages}</div><div class="small muted">páginas</div></div><div class="card"><div class="eyebrow">TIEMPO</div><div class="metric">${tr.minutes}</div><div class="small muted">minutos</div></div></div><div class="card stack" style="margin-top:11px"><h2>Registrar lectura</h2>${field('Página actual','rd-page',b?.page||'','number')}${field('Páginas leídas','rd-pages','','number')}${field('Minutos','rd-min','','number')}<button class="btn" onclick="saveRead()">Guardar sesión</button></div><button class="btn light" style="width:100%;margin-top:11px" onclick="addBook()">+ Agregar / cambiar libro</button>`}
@@ -657,11 +658,155 @@ function trainingHub(tab=trainingTab){
 function trainingView(tab){trainingHub(tab)}
 
 
+const recoveryKey='nlt.recovery.1'
+const rcStats={
+ minutes:['Sueño','min','#537791'],score:['Puntaje de sueño','/100','#577d82'],
+ wake:['Body Battery al despertar','/100','#66853d'],peak:['Body Battery máx.','/100','#728544'],
+ hrv:['VFC nocturna','ms','#69579a'],rest:['Pulso en reposo','lpm','#b36350'],
+ stress:['Estrés medio','/100','#a87635'],steps:['Pasos','','#408476'],
+ burn:['Gasto estimado','kcal','#ac6445'],food:['Ingesta registrada','kcal','#7a6e43']
+}
+let rcStore=JSON.parse(localStorage.getItem(recoveryKey)||'null')||{days:{}}
+let rcRange=7,rcMetric='minutes',rcIndex=null,rcBusy=false,rcNote='',rcPanel=false,rcAttempt=0
+const rcDate=(offset)=>new Date(Date.parse(today())+offset*86400000).toISOString().slice(0,10)
+function rcDay(date){
+ const row={...rcStore.days[date]},hours=Number(data.sleep?.[date]?.hours)
+ if(row.minutes==null&&hours>0&&hours<=24)row.minutes=Math.round(hours*60)
+ const intake=dayFoodMacros(date).k
+ if(intake>0)row.food=Math.round(intake)
+ return row
+}
+function rcLabel(key,v,short=false){
+ if(!Number.isFinite(v))return '—'
+ const x=Math.round(v)
+ if(key==='minutes')return Math.floor(x/60)+' h '+String(x%60).padStart(2,'0')+' min'
+ return x.toLocaleString('es-MX')+(short||!rcStats[key][1]?'':' '+rcStats[key][1])
+}
+function rcMean(a){const x=a.filter(Number.isFinite);return x.length?x.reduce((s,v)=>s+v,0)/x.length:null}
+function rcSeries(){return Array.from({length:rcRange},(_,i)=>rcDate(i+1-rcRange))}
+function rcPlot(vals,key,small=false){
+ const valid=vals.filter(Number.isFinite),w=small?128:314,h=small?34:156
+ const left=small?4:5,right=small?124:274,top=small?5:13,bottom=small?29:112
+ const x=i=>left+(right-left)*i/(vals.length-1)
+ const lo=Math.min(...valid),hi=Math.max(...valid),pad=Math.max(1,(hi-lo)*.15)
+ const min=Math.max(0,Math.floor(lo-pad)),max=Math.ceil(hi+pad)
+ const y=v=>bottom-(v-min)/(max-min)*(bottom-top)
+ const c=small?rcStats[key][2]:'#c5ee92'
+ let svg='<svg viewBox="0 0 '+w+' '+h+'" '+(small?'aria-hidden="true" preserveAspectRatio="none"':'role="img" aria-label="Tendencia de '+rcStats[key][0]+'" onclick="rcPick(event)"')+'>'
+ if(!valid.length)return svg+'<path d="M4 '+h/2+'H'+(w-4)+'" stroke="'+c+'" opacity=".36" stroke-dasharray="3 5"/>'+(small?'':'<text x="157" y="60" text-anchor="middle">Sin lecturas en este periodo</text>')+'</svg>'
+ if(!small){
+  for(const f of [0,.5,1]){
+    const v=min+(max-min)*f, yy=y(v)
+    const label=key==='minutes'?(v/60).toFixed(1)+'h':v>=10000?(v/1000).toFixed(1)+'k':Math.round(v)
+    svg+='<path d="M5 '+yy+'H274" stroke="#fff" opacity=".15" stroke-dasharray="3 4"/><text x="313" y="'+(yy+3)+'" text-anchor="end">'+label+'</text>'
+  }
+  rcSeries().forEach((d,i)=>{
+    if(data.workouts?.[d]?.completed)svg+='<rect x="'+(x(i)-1.4)+'" y="121" width="2.8" height="6" rx="1" fill="#edbc76"/>'
+    if(i===0||i===Math.floor(vals.length/2)||i===vals.length-1)svg+='<text x="'+x(i)+'" y="146" text-anchor="'+(!i?'start':i===vals.length-1?'end':'middle')+'">'+fmt(d)+'</text>'
+  })
+  const ix=rcIndex??vals.length-1
+  svg+='<path d="M'+x(ix)+' 5V118" stroke="#fff" opacity=".44"/>'
+ }
+ let line='',dots=''
+ vals.forEach((v,i)=>{
+  if(!Number.isFinite(v))return
+  line+=(Number.isFinite(vals[i-1])?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)
+  const focus=!small&&i===(rcIndex??vals.length-1)
+  if(focus||vals.length<=7||(!Number.isFinite(vals[i-1])&&!Number.isFinite(vals[i+1])))dots+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(focus?4.5:small?1.9:2.6)+'" fill="'+c+'" '+(focus?'stroke="#fff" stroke-width="1.4"':'')+'/>'
+ })
+ return svg+'<path d="'+line+'" fill="none" stroke="'+c+'" stroke-width="'+(small?1.9:2.4)+'" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'</svg>'
+}
+function rcPick(e){rcChoose(Math.max(0,Math.min(rcRange-1,Math.round(((e.clientX-e.currentTarget.getBoundingClientRect().left)/e.currentTarget.getBoundingClientRect().width*314-5)/269*(rcRange-1)))))}
+function rcChoose(i){rcIndex=+i;rcCharts()}
+function rcCharts(){
+ const dates=rcSeries(),rows=dates.map(rcDay),idx=rcIndex??rcRange-1,d=dates[idx],row=rows[idx],key=rcMetric
+ const v=rows.map(r=>r[key]),avg=rcMean(v),count=v.filter(Number.isFinite).length
+ const prev=rcMean(dates.map((_,i)=>rcDay(rcDate(i+1-2*rcRange))[key]))
+ const diff=avg!=null&&prev!=null?Math.round(avg-prev):null
+ const compare=diff==null?'Sin comparación previa':(diff>0?'+':'')+diff+' '+(key==='minutes'?'min':rcStats[key][1]==='/100'?'pts':rcStats[key][1])+' vs. periodo anterior'
+ $('rcPlot').innerHTML=`<div class="row"><div class="eyebrow">TENDENCIA</div><div class="period">${[7,30,90].map(n=>`<button aria-pressed="${rcRange===n}" onclick="rcRange=${n};rcIndex=null;rcCharts()">${n} D</button>`).join('')}</div></div>
+ <div style="margin:14px 0 3px;font-weight:650">${rcStats[key][0]}</div>
+ <div class="row"><div class="rt">${rcLabel(key,row[key])}</div><span class="small">${d===today()?'Hoy':fmt(d)}</span></div>
+ ${rcPlot(v,key)}
+ <div class="row small"><span>Promedio <b>${rcLabel(key,avg)}</b></span><span>${count}/${rcRange} días</span></div>
+ <div class="small">${compare}</div>
+ <input type="range" min="0" max="${rcRange-1}" value="${idx}" aria-label="Día en la gráfica" onchange="rcChoose(this.value)">
+ <div class="small"><span style="color:#edbc76">▮</span> Gym completado · ${data.workouts?.[d]?.completed?'Sí':'Sin registro ese día'}</div>`
+ $('rcTiles').innerHTML=Object.entries(rcStats).map(([k,[title,unit]])=>{
+ const vs=rows.map(r=>r[k]),mean=rcMean(vs)
+ return `<button class="card tile" aria-pressed="${key===k}" onclick="rcMetric='${k}';rcCharts();$('rcPlot').scrollIntoView({block:'nearest'})"><b>${title}</b><div style="margin:5px 0"><strong>${rcLabel(k,row[k],true)}</strong> <small>${k==='minutes'||row[k]==null?'':unit}</small></div>${rcPlot(vs,k,true)}<small>${mean==null?'Sin registro':'Prom. '+rcLabel(k,mean,true)}</small></button>`
+ }).join('')
+ $('rcDate').textContent=d===today()?'Hoy · '+fmt(d):fmt(d)
+ const pairs=dates.slice().reverse().filter(x=>rcDay(x)[key]!=null)
+ $('rcList').innerHTML=pairs.map(x=>'<div class="row line"><span>'+fmt(x)+(data.workouts?.[x]?.completed?' · Gym':'')+'</span><b>'+rcLabel(key,rcDay(x)[key])+'</b></div>').join('')||'Aún no hay lecturas.'
+}
+function rcHome(){
+ const r=rcDay(today())
+ return `<button class="card row" style="width:100%;text-align:left;margin-top:11px;color:var(--ink)" onclick="go('recovery')"><div><div class="eyebrow">RECUPERACIÓN · GARMIN</div><div style="font-size:15px;font-weight:750;margin-top:6px">${r.minutes||r.wake?'Sueño '+rcLabel('minutes',r.minutes)+' · Batería '+rcLabel('wake',r.wake,true):rcStore.linked?'Ver tendencias':'Conectar vívoactive 6'}</div></div><svg width="54" height="28" viewBox="0 0 54 28"><path d="M1 16H12L19 5L26 24L32 11L37 16H51" stroke="#667550" stroke-width="2.5" fill="none" stroke-linejoin="round"/></svg></button>`
+}
+function recovery(){
+ const linked=rcStore.linked,stamp=rcStore.last?new Date(rcStore.last).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''
+ $('app').innerHTML=section('Recuperación','Sueño, energía y entrenamiento')+`<div class="rc stack">
+ <div class="card stack"><div class="row"><div><b>Garmin Connect</b><div class="tiny">${linked?'Vinculado en este navegador':'Conexión personal'}${stamp?'<br>Última consulta · '+stamp:''}</div></div>
+ <button class="btn sm" ${rcBusy?'disabled':''} onclick="${linked?"rcSync('sync',rcRange)":"rcPanel=!rcPanel;recovery()"}">${rcBusy?'Consultando…':linked?'Actualizar':rcPanel?'Cerrar':'Conectar'}</button></div>
+ <div role="status" class="status" ${rcNote?'':'hidden'}>${rcNote}</div>
+ ${linked?`<button class="pill" onclick="rcPanel=!rcPanel;recovery()">${rcPanel?'Cerrar ajustes':'Gestionar conexión e historial'}</button>`:''}
+ ${rcPanel?`<div class="stack segment">
+ <div class="small">1. Sincroniza tu reloj con Garmin Connect. Abre <a href="https://connect.garmin.com/app/settings/personalApiToken" rel="noreferrer" target="_blank">Clave de API personal ↗</a> en Garmin, selecciona Crear clave y revisa las condiciones y la vigencia.</div>
+ <label class="small">2. Pega aquí la clave personal de Garmin.<input type="password" id="rcSecret" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Clave de API personal"></label>
+ <label class="checkline small"><input id="rcKeep" type="checkbox">Recordar la clave hasta 180 días en este dispositivo privado</label>
+ <div class="tiny">NLT usa su servidor en Vercel para consultar Garmin. La sesión dura hasta 23 h. Si activas Recordar, NLT renueva el acceso con una cookie segura hasta que venza o revoques la clave. Las métricas se guardan en este navegador, fuera del respaldo JSON. Usa una sola cuenta.</div>
+ <button class="btn" ${rcBusy?'disabled':''} onclick="rcSync('connect',30)">Vincular e importar 30 días</button>
+ ${linked?'<button class="btn light" onclick="rcSync(\'sync\',90)">Importar 90 días</button>':''}
+ <button class="btn light" onclick="rcDisconnect()">Desconectar y borrar lecturas Garmin</button>
+ </div>`:''}</div>
+ <div id="rcPlot" class="hero"></div>
+ <div class="row"><h3 id="rcDate"></h3><span class="tiny">Toca una métrica</span></div><div class="grid2" id="rcTiles"></div>
+ <details class="card"><summary>Historial de la métrica</summary><div id="rcList" style="margin-top:10px"></div></details>
+ <div class="card small muted">El promedio usa los días con datos. Los huecos indican lecturas ausentes. La batería al despertar se guarda al consultar ese día. El máximo diario es otra lectura. La ingesta proviene de Nutrición y, si falta el sueño de Garmin, se usan las horas de Progreso.</div>
+ </div>`
+ rcCharts()
+ if(linked&&!rcBusy&&!rcPanel&&Date.now()-Math.max(rcStore.last||0,rcAttempt)>10800000)rcSync('sync',2)
+}
+async function rcCall(body){
+ const res=await fetch('/api/garmin',{method:'POST',headers:{'Content-Type':'application/json','X-NLT':'recovery'},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error'})
+ if(!res.ok)throw Object.assign(Error(),{status:res.status})
+ return res.json()
+}
+async function rcSync(action,days){
+ if(rcBusy)return
+ const input=$('rcSecret'),key=input?.value.trim(),remember=$('rcKeep')?.checked
+ if(action==='connect'&&!key){input.focus();return}
+ if(input)input.value=''
+ rcBusy=true;rcAttempt=Date.now();rcNote='Consultando Garmin…';recovery()
+ try{
+  const result=await rcCall({action,days,...(action==='connect'?{key,remember}:{})})
+  const next={days:{...rcStore.days},last:Date.now(),linked:true}
+  for(const [d,row] of Object.entries(result.records))next.days[d]={...next.days[d],...row}
+  localStorage.setItem(recoveryKey,JSON.stringify(next));rcStore=next
+  const got=Object.keys(result.records).length
+  rcPanel=false;rcIndex=null
+  if(action==='connect'||days===90)rcRange=days
+  rcNote=got?'Lecturas recibidas de '+got+' día(s).':'Sin lecturas nuevas. Sincroniza primero el reloj con Garmin Connect.'
+  if(result.missing.length)rcNote+=' Faltó consultar '+result.missing.map(k=>({summary:'resumen',hrv:'VFC',sleep:'sueño',wake:'batería al despertar'})[k]).join(', ')+'.'
+  if(result.limited)rcNote+=' Espera antes de actualizar.'
+ }catch(e){
+  rcNote=({400:'Revisa el formato de la clave.',401:'Sesión vencida o clave inválida. Vuelve a vincular Garmin.',403:'Acceso denegado. Revisa la clave y abre NLT desde su enlace oficial.',429:'Límite temporal de Garmin. Vuelve a intentar más tarde.',502:'Garmin no devolvió una respuesta válida. Intenta más tarde.'})[e.status]||(e.name==='QuotaExceededError'?'Falta espacio local para guardar las lecturas.':'No se pudo consultar Garmin. Revisa tu conexión.')
+  if(e.status===401||e.status===403)rcPanel=true
+ }finally{rcBusy=false;if(view==='recovery'&&unlocked())recovery()}
+}
+async function rcDisconnect(){
+ if(rcBusy||!confirm('¿Borrar la sesión y las lecturas de Garmin en este navegador? Tus registros de NLT se conservan.'))return
+ try{await rcCall({action:'disconnect'});localStorage.removeItem(recoveryKey);rcStore={days:{}};rcPanel=false;rcNote='Desconectado. Puedes revocar la clave en Garmin Connect.'}
+ catch{rcNote='No se pudo cerrar la sesión. Inténtalo de nuevo con conexión.'}
+ if(view==='recovery'&&unlocked())recovery()
+}
+
 function render(){
   if(!unlocked())return lockScreen();
   $('nav').classList.remove('hide');
   document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));
-  let id={home:'n-home',train:'n-train',food:'n-food',finance:'n-finance',plan:'n-more',progress:'n-more',system:'n-more',more:'n-more'}[view];
+  let id={home:'n-home',train:'n-train',food:'n-food',finance:'n-finance',plan:'n-more',progress:'n-more',system:'n-more',recovery:'n-more',more:'n-more'}[view];
   if($(id))$(id).classList.add('on');
   if(view==='home')home();
   else if(view==='train')trainingHub();
@@ -669,7 +814,7 @@ function render(){
   else if(view==='finance')openFinance();
   else if(view==='plan')plan();
   else if(view==='progress')progressView();
-  else if(view==='more')more();
+  else if(view==='recovery')recovery();else if(view==='more')more();
 }
 window.addEventListener('online',syncFinance);if(sb)sb.auth.onAuthStateChange((_e,session)=>{cloudUser=session?.user||null});save(false);render();cloudInit();
 </script></body></html>

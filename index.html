@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171915"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Nate Life Tracker">
-<link rel="apple-touch-icon" href="/icon.jpeg"><title>Nate Life Tracker 2.41</title>
+<link rel="apple-touch-icon" href="/icon.jpeg"><title>Nate Life Tracker 2.42</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -116,7 +116,7 @@ const kgToLb=kg=>kg?+(n(kg)*2.2046226218).toFixed(1):''; const lbToKg=lb=>lb?+(n
 function fresh(){return{version:2.2,pin:DEFAULT_PIN,janGymState:{next:0},janGoal:null,gymState:{next:0},workouts:{},gymAttendance:{},cardio:{},football:{},macroGoal:{calories:2400,protein:155,carbs:287,fats:70},mealLog:{},macroLog:{},body:{},sleep:{},faith:{},confessions:[],reading:{books:[],sessions:[]},events:[],finance:[],sync:{endpoint:'',queue:[]},weeklyReviews:{},settings:{returnPhaseStart:today()}}}
 function migrate(){let o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};let d={...o,...fresh()}; for(const k of Object.keys(d)) if(o[k]!==undefined)d[k]=o[k]; d.version=2.2; d.gymState={...fresh().gymState,...(o.gymState||{})};d.reading={...fresh().reading,...(o.reading||{})};d.sync={...fresh().sync,...(o.sync||{})}; if(o.macroGoal&&o.macroGoal.calories===2400&&o.macroGoal.protein===155&&o.macroGoal.carbs===275&&o.macroGoal.fats===70)d.macroGoal=fresh().macroGoal; return d}
 let data=migrate(),view=localStorage.getItem(VIEW)||'home'; function save(r=true){localStorage.setItem(KEY,JSON.stringify(data));if(r)render()} function unlocked(){return sessionStorage.getItem('nlt-unlocked')==='1'} function go(v){view=v;localStorage.setItem(VIEW,v);render()} const $=id=>document.getElementById(id); const val=id=>$(id)?.value||'';
-function section(t,s=''){return `<div style="margin-bottom:18px"><div class="eyebrow">NATE LIFE TRACKER 2.41</div><h1>${t}</h1>${s?`<div class="muted small">${s}</div>`:''}</div>`} function field(l,id,v='',type='text',ph=''){return `<label><span class="label">${l}</span><input class="field" id="${id}" type="${type}" value="${esc(v)}" placeholder="${ph}"></label>`} function pill(t,on,js){return `<button class="pill ${on?'on':''}" onclick="${js}">${t}</button>`} function progress(a,b){let p=b?Math.max(0,Math.min(100,Math.round(a/b*100))):0;return `<div class="bar"><i style="width:${p}%"></i></div>`}
+function section(t,s=''){return `<div style="margin-bottom:18px"><div class="eyebrow">NATE LIFE TRACKER 2.42</div><h1>${t}</h1>${s?`<div class="muted small">${s}</div>`:''}</div>`} function field(l,id,v='',type='text',ph=''){return `<label><span class="label">${l}</span><input class="field" id="${id}" type="${type}" value="${esc(v)}" placeholder="${ph}"></label>`} function pill(t,on,js){return `<button class="pill ${on?'on':''}" onclick="${js}">${t}</button>`} function progress(a,b){let p=b?Math.max(0,Math.min(100,Math.round(a/b*100))):0;return `<div class="bar"><i style="width:${p}%"></i></div>`}
 function lockScreen(){ $('nav').classList.add('hide');$('app').innerHTML=`<div class="lock"><div><div class="orb">N</div><div class="eyebrow" style="margin-top:25px">THE NATE SYSTEM</div><h1>Bienvenido, Nate.</h1><div class="muted small">Planificar · Ejecutar · Registrar · Revisar</div><input id="pin" class="field" style="text-align:center;letter-spacing:.4em;margin-top:25px" type="password" inputmode="numeric" placeholder="PIN" onkeydown="if(event.key==='Enter')unlock()"><button class="btn" style="width:100%;margin-top:10px" onclick="unlock()">Entrar</button><div id="pinerr" class="bad small" style="margin-top:10px"></div></div></div>`}
 function unlock(){if(val('pin')===String(data.pin||DEFAULT_PIN)){sessionStorage.setItem('nlt-unlocked','1');render()}else $('pinerr').textContent='PIN incorrecto'}
 function nextGym(){return routineNow()[n(gymStateNow().next)%routineNow().length]}
@@ -760,6 +760,14 @@ function recovery(){
  ${linked?'<button class="btn light" onclick="rcSync(\'sync\',90)">Importar 90 días</button>':''}
  <button class="btn light" onclick="rcDisconnect()">Desconectar y borrar lecturas Garmin</button>
  </div>`:''}</div>
+ <details class="card" ${rcNote.includes('iPhone')?'open':''}><summary>Importar desde el iPhone</summary>
+ <div class="stack small" style="margin-top:12px">
+ <div>Si el servidor falla, usa <a href="https://scriptable.app/" target="_blank" rel="noreferrer">Scriptable ↗</a> para consultar Garmin desde el teléfono. Es una importación manual.</div>
+ <button class="btn light" onclick="rcCopyMobile(this)">Copiar código para Scriptable</button>
+ <div>En Scriptable pulsa +, pega el código y toca ▶. Ingresa la clave solo en el cuadro que aparece al ejecutar. Elige 30 o 7 días y guarda el JSON en «En mi iPhone».</div>
+ <label class="btn" style="text-align:center">Importar JSON<input type="file" style="display:none" accept=".json,application/json" onchange="rcImportLocal(this.files[0])"></label>
+ <div class="tiny">El archivo contiene datos de salud. Después de importarlo puedes borrarlo de Archivos. La importación conserva los días ya guardados.</div>
+ </div></details>
  <div id="rcPlot" class="hero"></div>
  <div class="row"><h3 id="rcDate"></h3><span class="tiny">Toca una métrica</span></div><div class="grid2" id="rcTiles"></div>
  <details class="card"><summary>Historial de la métrica</summary><div id="rcList" style="margin-top:10px"></div></details>
@@ -768,9 +776,49 @@ function recovery(){
  rcCharts()
  if(linked&&!rcBusy&&!rcPanel&&Date.now()-Math.max(rcStore.last||0,rcAttempt)>10800000)rcSync('sync',2)
 }
+const rcMobileScript="// NLT 2.42 · Exportación local desde Garmin para Scriptable en iPhone\n// Solo consulta Garmin. El archivo contiene métricas diarias, sin claves.\nconst iso=d=>d.toISOString().slice(0,10)\nconst reason=e=>e.status||'red'\nasync function call(path,auth,method='GET'){\n const r=new Request('https://personal.connectapi.garmin.com'+path)\n r.method=method\n r.headers={Authorization:auth,Accept:'*/*'}\n r.onRedirect=()=>null\n r.timeoutInterval=18\n const text=await r.loadString()\n const status=r.response.statusCode\n if(status<200||status>=300)throw Object.assign(Error(),{status})\n if(status===204)return []\n try{return JSON.parse(text)}catch{if(method==='POST')return text.trim();throw Error()}\n}\nasync function message(text){\n const a=new Alert()\n a.title='NLT · Garmin'\n a.message=text\n a.addAction('Cerrar')\n await a.presentAlert()\n}\nasync function main(){\n const a=new Alert()\n a.title='NLT · Garmin'\n a.message='La clave se usa solo en esta consulta a Garmin. Guarda el JSON en En mi iPhone.'\n a.addSecureTextField('Clave de API personal','')\n a.addAction('Últimos 30 días')\n a.addAction('Últimos 7 días')\n a.addCancelAction('Cancelar')\n const i=await a.presentAlert()\n if(i<0)return\n const days=i===0?30:7\n const key=a.textFieldValue(0).trim()\n if(!/^[!-~]+$/.test(key))return message('Revisa la clave.')\n const result=await call('/personalapitoken-service/personal-api/personal-api-key/token','ApiKey '+key,'POST')\n const token=typeof result==='string'?result:result.access_token||result.accessToken||result.token\n if(!token||!/^[-A-Za-z0-9._~+/]+=*$/.test(token))return message('Formato de acceso inesperado.')\n    const end=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})\n    const start=iso(new Date(Date.parse(end)-(days-1)*86400000))\n    const query='?startDate='+start+'&endDate='+end\n    const jobs=[['summary','/usersummary-service/v2/dailysummaries'+query],['sleep','/sleep-service/sleep/dailySleepSummariesByDate'+query],['hrv','/hrv-service/hrv/daily/'+start+'/'+end],['wake','/usersummary-service/usersummary/daily?calendarDate='+end]]\n    const records={},missing=[]\n    let issue=0,detail={}\n    await Promise.all(jobs.map(async ([kind,path])=>{\n      try{\n        const obj=await call(path,'Bearer '+token)\n        const rows=Array.isArray(obj)?obj:obj?.hrvSummaries||obj?.data||(kind==='wake'?[obj]:null)\n        if(!Array.isArray(rows))throw Error()\n        for(const row of rows){\n          const date=row?.calendarDate\n          if(typeof date!=='string'||!/^\\d{4}-\\d\\d-\\d\\d$/.test(date)||date<start||date>end)continue\n          function put(k,v,min,max){\n            if(typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max)(records[date]??={})[k]=Math.round(v)\n          }\n          if(kind==='summary'||kind==='wake'){\n            let m=row.movement\n            if(typeof m==='string'){try{m=JSON.parse(m)}catch{m=null}}\n            put('steps',m?.steps?.value??row.totalSteps,0,300000)\n            put('burn',row.calories?.burnedTotal??row.totalKilocalories,1,30000)\n            put('rest',row.heartRate?.restingValue??row.restingHeartRate,1,260)\n            put('stress',row.stress?.avgLevel??row.averageStressLevel,0,100)\n            put('peak',row.bodyBattery?.maxValue??row.bodyBatteryHighestValue,1,100)\n            put('wake',row.bodyBatteryAtWakeTime??row.bodyBattery?.atWakeTime,1,100)\n          }\n          if(kind==='sleep'){\n            put('minutes',row.sleepTimeSeconds/60,1,1440)\n            put('score',row.sleepScores?.overall?.value??row.sleepScores?.OVERALL?.value??row.overallSleepScore,1,100)\n          }\n          if(kind==='hrv')put('hrv',row.lastNightAvg,1,600)\n        }\n      }catch(e){detail[kind]=reason(e);missing.push(kind);if(e.status===429||!issue)issue=e.status||502}\n    }))\n\n if(!Object.keys(records).length)return message('Sin lecturas. Revisa Garmin Connect. '+(issue||''))\n await DocumentPicker.exportString(JSON.stringify({format:'NLT-Garmin-1',records}),'NLT-Garmin-'+end+'.json')\n await message('Abre NLT → Recuperación → Importar JSON.'+(missing.length?' Datos parciales. Faltan '+missing.join(', '):''))\n}\ntry{await main()}catch(e){await message('No fue posible completar la consulta o guardar el archivo. '+(Number(e.status)||''))}\nScript.complete()\n"
+async function rcCopyMobile(btn){
+ try{await navigator.clipboard.writeText(rcMobileScript);btn.textContent='Código copiado ✓'}
+ catch{const area=document.createElement('textarea');area.value=rcMobileScript;area.readOnly=true;btn.after(area);area.focus();area.select();btn.textContent='Selecciona todo y copia el código'}
+}
+function rcReadLocal(obj){
+ if(obj?.format!=='NLT-Garmin-1'||!obj.records||typeof obj.records!=='object')throw Error()
+ const limits={wake:100,peak:100,minutes:1440,hrv:600,score:100,rest:260,stress:100,steps:300000,burn:30000}
+ const rows=Object.entries(obj.records),clean={}
+ if(!rows.length||rows.length>90)throw Error()
+ for(const [d,record] of rows){
+  if(!/^\d{4}-\d\d-\d\d$/.test(d)||new Date(d).toISOString().slice(0,10)!==d||d>today()||d<'2000-01-01')throw Error()
+  const row={}
+  for(const [k,v] of Object.entries(record)){
+   if(!Object.hasOwn(limits,k)||!Number.isInteger(v)||v<0||v>limits[k])throw Error()
+   row[k]=v
+  }
+  if(!Object.keys(row).length)throw Error()
+  clean[d]=row
+ }
+ return clean
+}
+async function rcImportLocal(file){
+ if(!file||rcBusy)return
+ try{
+  if(file.size>100000)throw Error()
+  const rows=rcReadLocal(JSON.parse(await file.text()))
+  if(rcBusy||!unlocked()||view!=='recovery')return
+  const next={...rcStore,days:{...rcStore.days}}
+  for(const [d,row] of Object.entries(rows))next.days[d]={...next.days[d],...row}
+  localStorage.setItem(recoveryKey,JSON.stringify(next));rcStore=next
+  rcNote='Importación local completada · '+Object.keys(rows).length+' días. Sin actualización automática del archivo.'
+  rcRange=30;rcPanel=false;rcIndex=null;rcAttempt=Date.now()
+ }catch(e){rcNote=e.name==='QuotaExceededError'?'Falta espacio en este dispositivo.':'Selecciona el JSON exportado por el código NLT para iPhone.'}
+ if(view==='recovery'&&unlocked())recovery()
+}
+
 async function rcCall(body){
  const res=await fetch('/api/garmin',{method:'POST',headers:{'Content-Type':'application/json','X-NLT':'recovery'},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error'})
- if(!res.ok)throw Object.assign(Error(),{status:res.status})
+ if(!res.ok){
+  const info=await res.json().catch(()=>({}))
+  throw Object.assign(Error(),{status:res.status,info})
+ }
  return res.json()
 }
 async function rcSync(action,days){
@@ -792,7 +840,12 @@ async function rcSync(action,days){
   if(result.limited)rcNote+=' Espera antes de actualizar.'
  }catch(e){
   rcNote=({400:'Revisa el formato de la clave.',401:'Sesión vencida o clave inválida. Vuelve a vincular Garmin.',403:'Acceso denegado. Revisa la clave y abre NLT desde su enlace oficial.',429:'Límite temporal de Garmin. Vuelve a intentar más tarde.',502:'Garmin no devolvió una respuesta válida. Intenta más tarde.'})[e.status]||(e.name==='QuotaExceededError'?'Falta espacio local para guardar las lecturas.':'No se pudo consultar Garmin. Revisa tu conexión.')
-  if(e.status===401||e.status===403)rcPanel=true
+  const info=e.info||{}
+  const phase=({auth:'Acceso',read:'Lecturas',token:'Formato de acceso',origin:'Origen',connect:'Sesión'})[info.error]||'NLT'
+  const codes=[...new Set(Object.values(info.detail||{}).filter(v=>Number.isInteger(v)||['network','timeout','payload'].includes(v)))]
+  if(e.status===502)rcNote=info.error==='read'?'No se completó la descarga de métricas. Prueba la importación desde el iPhone.':info.error==='auth'?'Falló la conexión del servidor con Garmin. Prueba la importación desde el iPhone.':'No se pudo procesar la respuesta de acceso. Prueba la importación desde el iPhone.'
+  if(e.status)rcNote+=' · '+phase+' '+(codes.join('/')||e.status)
+  if([401,403,502].includes(e.status))rcPanel=true
  }finally{rcBusy=false;if(view==='recovery'&&unlocked())recovery()}
 }
 async function rcDisconnect(){

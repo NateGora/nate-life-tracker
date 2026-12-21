@@ -7,11 +7,11 @@ function cookie(name,value,ttl){
 }
 const iso=d=>d.toISOString().slice(0,10)
 async function call(path,auth,method='GET'){
-  const r=await fetch(base+path,{method,headers:{Authorization:auth,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(9000)})
+  const r=await fetch(base+path,{method,headers:{Authorization:auth,Accept:'*/*'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(9000)})
   if(!r.ok)throw Object.assign(Error(),{status:r.status})
   if(r.status===204)return []
   const raw=await r.text()
-  try{return JSON.parse(raw)}catch{if(method==='POST'&&/^[\w.-]+$/.test(raw.trim()))return raw.trim();throw Error()}
+  try{return JSON.parse(raw)}catch{if(method==='POST'&&/^[\w.-]+$/.test(raw.trim()))return raw.trim();throw Object.assign(Error(),{code:'payload'})}
 }
 module.exports=async function handler(req,res){
   res.setHeader('Cache-Control','private, no-store')
@@ -28,23 +28,26 @@ module.exports=async function handler(req,res){
   const personal=joining?key:req.cookies[keyName]
   let token=joining?null:req.cookies[tokenName]
   if(!token&&!personal)return send(401,{error:'connect'})
-  const safe=v=>typeof v==='string'&&/^[!-~]{1,3500}$/.test(v)
+  const safe=v=>typeof v==='string'&&/^[!-~]{1,3500}$/.test(v)&&encodeURIComponent(v).length<=3800
+  const reason=e=>e.status|| (e.name==='TimeoutError'?'timeout':e.code==='payload'?'payload':'network')
+  let stage='auth'
   try{
     if(!token){
       if(!safe(personal))return send(400,{error:'format'})
       const result=await call('/personalapitoken-service/personal-api/personal-api-key/token','ApiKey '+personal,'POST')
       token=typeof result==='string'?result:result?.access_token||result?.accessToken||result?.token
-      if(!safe(token))return send(502,{error:'token'})
+      if(!safe(token)||!/^[-A-Za-z0-9._~+/]+=*$/.test(token))return send(502,{error:'token'})
       const cookies=[cookie(tokenName,token,23*3600)]
       if(joining)cookies.push(remember===true?cookie(keyName,personal,180*86400):clear[0])
       res.setHeader('Set-Cookie',cookies)
     }
+    stage='read'
     const end=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})
     const start=iso(new Date(Date.parse(end)-(days-1)*86400000))
     const query='?startDate='+start+'&endDate='+end
     const jobs=[['summary','/usersummary-service/v2/dailysummaries'+query],['sleep','/sleep-service/sleep/dailySleepSummariesByDate'+query],['hrv','/hrv-service/hrv/daily/'+start+'/'+end],['wake','/usersummary-service/usersummary/daily?calendarDate='+end]]
     const records={},missing=[]
-    let issue=0
+    let issue=0,detail={}
     await Promise.all(jobs.map(async ([kind,path])=>{
       try{
         const obj=await call(path,'Bearer '+token)
@@ -72,12 +75,12 @@ module.exports=async function handler(req,res){
           }
           if(kind==='hrv')put('hrv',row.lastNightAvg,1,600)
         }
-      }catch(e){missing.push(kind);if(e.status===429||!issue)issue=e.status||502}
+      }catch(e){detail[kind]=reason(e);missing.push(kind);if(e.status===429||!issue)issue=e.status||502}
     }))
     if(missing.length===jobs.length){
       if(issue===401)res.setHeader('Set-Cookie',cookie(tokenName,'',0))
-      return send([401,403,429].includes(issue)?issue:502,{error:'read'})
+      return send([401,403,429].includes(issue)?issue:502,{error:'read',detail})
     }
     return send(200,{records,missing,limited:issue===429})
-  }catch(e){return send([401,403,429].includes(e.status)?e.status:502,{error:'auth'})}
+  }catch(e){return send([401,403,429].includes(e.status)?e.status:502,{error:stage,detail:{request:reason(e)}})}
 }
